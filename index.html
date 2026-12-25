@@ -1,0 +1,45 @@
+<!doctype html>
+<!-- v1.0 : devis matériaux par pièces -->
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Devis maison</title>
+<meta name="claude:search" content="Devis maison : calcul des matériaux d’une construction (briques, ciment, sable, carreaux, peinture) et de leur coût en FCFA, pièce par pièce, avec prix modifiables.">
+<style>
+:root{color-scheme:light dark;--bg:#f4f6f5;--card:#fff;--ink:#14231f;--a:#0f6b57;--l:#cdd8d4}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1917;--card:#182622;--ink:#e6efec;--a:#63c9ae;--l:#2e433d}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:34rem;margin:auto;padding:12px}h1,h2{color:var(--a)}
+section{background:var(--card);border:1px solid var(--l);border-radius:8px;padding:12px;margin:10px 0}
+label{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:6px 0}
+input{width:7rem;font:inherit;padding:7px;border:1px solid var(--l);border-radius:6px;background:var(--bg);color:var(--ink)}
+button,a.b{display:inline-block;font:inherit;padding:9px 12px;border:1px solid var(--a);border-radius:6px;background:none;color:var(--a);text-decoration:none;cursor:pointer}
+table{width:100%;border-collapse:collapse}td{padding:5px 0;border-bottom:1px solid var(--l)}td+td{text-align:right}
+</style></head><body><main>
+<h1>Devis maison</h1>
+<section><h2>Ajouter une pièce (en mètres)</h2>
+<label>Longueur <input id="L" type="number" min="0" step="0.1" value="4"></label>
+<label>Largeur <input id="W" type="number" min="0" step="0.1" value="3"></label>
+<label>Hauteur <input id="H" type="number" min="0" step="0.1" value="3"></label>
+<label>Portes et fenêtres (m²) <input id="O" type="number" min="0" step="0.1" value="3"></label>
+<button id="add">Ajouter la pièce</button><div id="rooms"></div></section>
+<section><h2>Prix unitaires (FCFA)</h2><p>Valeurs d’exemple : remplacez-les par les prix de votre quincaillerie.</p><div id="prix"></div></section>
+<section><h2>Estimation</h2><table id="t"></table>
+<p>Non compris : fondations, béton armé, toiture, menuiserie, électricité, plomberie et main-d’œuvre.</p>
+<a class="b" id="wa" target="_blank" rel="noopener">Partager sur WhatsApp</a></section>
+</main><script>
+const M=[['Briques de 15','unité',350],['Ciment','sac de 50 kg',5000],['Sable','m³',12000],['Carreaux de sol','m²',5500],['Peinture','litre',2500]];
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let R=get('dm_rooms',[]),P=get('dm_prix',M.map(m=>m[2]));
+const $=id=>document.getElementById(id),f=n=>Math.round(n).toLocaleString('fr-FR');
+M.forEach((m,i)=>{const l=document.createElement('label'),x=document.createElement('input');x.type='number';x.min=0;x.value=P[i];x.oninput=()=>{P[i]=Math.max(0,+x.value);set('dm_prix',P);calc()};l.append(m[0]+' ('+m[1]+')',x);$('prix').append(l)});
+function calc(){
+let mur=0,sol=0;R.forEach(([L,W,H,O])=>{mur+=Math.max(0,2*(L+W)*H-O);sol+=L*W});
+// par m² : 12,5 briques (+5 %) ; pose, enduit 2 faces et chape 4 cm ; 2 couches de peinture sur 2 faces
+const q=[mur*12.5*1.05,mur*.31+sol*.28,mur*.045+sol*.04,sol*1.1,mur*2*.2].map((v,i)=>i==2?Math.ceil(v*10)/10:Math.ceil(v-1e-9));
+let total=0,txt='Devis maison\n';$('t').innerHTML='';
+M.forEach((m,i)=>{const c=q[i]*P[i];total+=c;const r=$('t').insertRow();r.insertCell().textContent=m[0]+' : '+q[i].toLocaleString('fr-FR')+' '+m[1];r.insertCell().textContent=f(c)+' F';txt+=r.cells[0].textContent+' = '+f(c)+' F\n'});
+const r=$('t').insertRow();r.insertCell().textContent='Total matériaux';r.insertCell().textContent=f(total)+' FCFA';r.style.fontWeight='700';
+$('wa').href='https://wa.me/?text='+encodeURIComponent(txt+'Total : '+f(total)+' FCFA');
+$('rooms').innerHTML='';R.forEach((p,i)=>{const l=document.createElement('label'),b=document.createElement('button');b.textContent='Retirer';b.onclick=()=>{R.splice(i,1);set('dm_rooms',R);calc()};l.append('Pièce '+(i+1)+' : '+p[0]+' × '+p[1]+' × '+p[2]+' m',b);$('rooms').append(l)})}
+$('add').onclick=()=>{const p=['L','W','H','O'].map(k=>+$(k).value);if(p[0]>0&&p[1]>0&&p[2]>0&&p[3]>=0){R.push(p);set('dm_rooms',R);calc()}else $('rooms').textContent='Saisissez des dimensions supérieures à zéro.'};
+calc();
+</script></body></html>
