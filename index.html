@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- v1.0 : devis matériaux par pièces | v1.1 : achat rapide sur chantier -->
+<!-- v1.0 : devis matériaux par pièces -->
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Devis maison</title>
 <meta name="claude:search" content="Devis maison : calcul des matériaux d’une construction (briques, ciment, sable, carreaux, peinture) et de leur coût en FCFA, pièce par pièce, avec prix modifiables.">
@@ -15,11 +15,6 @@ button,a.b{display:inline-block;font:inherit;padding:9px 12px;border:1px solid v
 table{width:100%;border-collapse:collapse}td{padding:5px 0;border-bottom:1px solid var(--l)}td+td{text-align:right}
 </style></head><body><main>
 <h1>Devis maison</h1>
-<section><h2>Achat rapide</h2>
-<label>Travail <select id="job" style="width:12rem"></select></label>
-<label>Longueur (m) <input id="a" type="number" min="0" step="0.1" inputmode="decimal"></label>
-<label>Hauteur ou largeur (m) <input id="b" type="number" min="0" step="0.1" inputmode="decimal"></label>
-<table id="qt"></table><a class="b" id="qwa" target="_blank" rel="noopener">Envoyer la liste sur WhatsApp</a></section>
 <section><h2>Ajouter une pièce (en mètres)</h2>
 <label>Longueur <input id="L" type="number" min="0" step="0.1" value="4"></label>
 <label>Largeur <input id="W" type="number" min="0" step="0.1" value="3"></label>
@@ -46,14 +41,5 @@ const r=$('t').insertRow();r.insertCell().textContent='Total matériaux';r.inser
 $('wa').href='https://wa.me/?text='+encodeURIComponent(txt+'Total : '+f(total)+' FCFA');
 $('rooms').innerHTML='';R.forEach((p,i)=>{const l=document.createElement('label'),b=document.createElement('button');b.textContent='Retirer';b.onclick=()=>{R.splice(i,1);set('dm_rooms',R);calc()};l.append('Pièce '+(i+1)+' : '+p[0]+' × '+p[1]+' × '+p[2]+' m',b);$('rooms').append(l)})}
 $('add').onclick=()=>{const p=['L','W','H','O'].map(k=>+$(k).value);if(p[0]>0&&p[1]>0&&p[2]>0&&p[3]>=0){R.push(p);set('dm_rooms',R);calc()}else $('rooms').textContent='Saisissez des dimensions supérieures à zéro.'};
-// v1.1 : [matériau, quantité par m²]
-const J=[['Monter un mur',[[0,13.125],[1,.1],[2,.015]]],['Enduire une face',[[1,.105],[2,.015]]],['Faire une chape de 4 cm',[[1,.28],[2,.04]]],['Poser des carreaux',[[3,1.1]]],['Peindre une face (2 couches)',[[4,.2]]]];
-J.forEach((j,i)=>$('job').add(new Option(j[0],i)));
-function quick(){const j=J[$('job').value],s=Math.max(0,+$('a').value)*Math.max(0,+$('b').value);$('qt').innerHTML='';$('qwa').hidden=!s;if(!s)return;
-let total=0,txt=j[0]+' : '+s.toLocaleString('fr-FR',{maximumFractionDigits:2})+' m²\n';
-const row=(a,b)=>{const r=$('qt').insertRow();r.insertCell().textContent=a;r.insertCell().textContent=b;txt+=a+' = '+b+'\n'};
-j[1].forEach(([i,k])=>{const v=s*k,n=i==2?Math.ceil(v*10-1e-9)/10:Math.ceil(v-1e-9),c=n*P[i];total+=c;row(M[i][0]+' : '+n.toLocaleString('fr-FR')+' '+M[i][1],f(c)+' F')});
-row('Total',f(total)+' FCFA');$('qwa').href='https://wa.me/?text='+encodeURIComponent(txt)}
-['job','a','b'].forEach(id=>$(id).addEventListener('input',quick));$('prix').addEventListener('input',quick);
-calc();quick();
+calc();
 </script></body></html>
